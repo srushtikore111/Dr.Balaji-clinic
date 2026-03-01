@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Balaji Clinic | Smart Portal</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --secondary: #00d2ff;
+            --success: #28a745;
+            --warning: #f1c40f;
+            --danger: #d32f2f;
+            --dark: #202124;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.98);
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f8f9fa;
+            margin: 0; padding: 0;
+            color: var(--dark);
+        }
+
+        /* Emergency Flashing Header */
+        .emergency-header {
+            background: var(--danger);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            animation: pulse-red 2s infinite;
+            position: sticky; top: 0; z-index: 1100;
+        }
+
+        @keyframes pulse-red {
+            0% { background-color: #d32f2f; }
+            50% { background-color: #ff5252; }
+            100% { background-color: #d32f2f; }
+        }
+
+        .main-header {
+            background: linear-gradient(rgba(26, 115, 232, 0.8), rgba(0, 210, 255, 0.8)), url('https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+            padding: 60px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        /* Service Pricing Cards */
+        .pricing-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1100px;
+            margin: -30px auto 30px;
+            padding: 0 20px;
+        }
+
+        .price-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-bottom: 5px solid var(--primary);
+            transition: 0.3s;
+        }
+
+        .price-card:hover { transform: translateY(-5px); }
+        .price-val { font-size: 2rem; font-weight: 800; color: var(--primary); display: block; }
+
+        /* Form Container */
+        .content-wrapper { max-width: 800px; margin: 0 auto 50px; padding: 0 20px; }
+        .form-panel {
+            background: var(--glass);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        }
+
+        label { display: block; margin-top: 15px; font-weight: 600; color: var(--primary); }
+        input, select, textarea {
+            width: 100%; padding: 14px; margin-top: 5px; border: 2px solid #eef0f2; border-radius: 12px; box-sizing: border-box; font-size: 1rem;
+        }
+
+        /* Symptom Selector */
+        .symptom-tag-container {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px;
+        }
+        .symptom-tag {
+            background: #eef0f2; color: #333; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 0.9rem;
+        }
+        .symptom-tag.selected { background: var(--primary); color: white; }
+
+        /* Buttons */
+        .btn-location {
+            background: #e8f0fe;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 10px;
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        .btn-submit {
+            background: var(--success);
+            color: white; border: none; width: 100%; padding: 18px; border-radius: 12px;
+            font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 25px;
+        }
+
+        /* QR Code Section */
+        #qr-container {
+            display: none;
+            background: #fffbe6;
+            border: 2px dashed var(--warning);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .qr-img { width: 220px; border-radius: 10px; margin: 10px 0; border: 5px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* Admin Section */
+        .admin-bar { text-align: right; padding: 10px 20px; }
+        .btn-admin { background: none; border: 1px solid #ccc; color: #666; padding: 5px 12px; border-radius: 5px; cursor: pointer; }
+
+        #doctor-view table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; margin-top: 20px; }
+        #doctor-view th { background: var(--primary); color: white; padding: 15px; text-align: left; }
+        #doctor-view td { padding: 15px; border-bottom: 1px solid #eee; }
+
+        .btn-done { background: var(--success); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; margin-right: 5px; }
+        .btn-save { background: var(--primary); color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+
+        /* Emergency Overlay */
+        #emergency-modal {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(211, 47, 47, 0.98); color: white;
+            z-index: 3000; text-align: center; padding: 50px 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="emergency-modal">
+        <h1 style="font-size: 3rem;">🚨 EMERGENCY CALL 🚨</h1>
+        <p style="font-size: 1.2rem;">Calling Dr. Balaji Kore immediately...</p>
+        <a href="tel:9765511356" style="background: white; color: var(--danger); padding: 25px 50px; border-radius: 50px; text-decoration: none; font-size: 1.8rem; font-weight: bold; display: inline-block; margin-top: 30px;">📞 CALL 9765511356</a>
+        <br><br>
+        <button onclick="closeEmergency()" style="background: none; border: 1px solid white; color: white; padding: 10px 20px; border-radius: 10px; cursor: pointer;">Cancel</button>
+    </div>
+
+    <div class="emergency-header" onclick="openEmergency()">
+        ⚠️ CLICK HERE FOR MEDICAL EMERGENCY ⚠️
+    </div>
+
+    <div class="admin-bar">
+        <button class="btn-admin" id="loginBtn" onclick="doctorLogin()">Doctor Access</button>
+        <button class="btn-admin" id="logoutBtn" onclick="location.reload()" style="display:none; color: var(--danger);">Logout</button>
+    </div>
+
+    <header class="main-header">
+        <h1>Dr. Balaji Clinic</h1>
+        <p>⭐⭐⭐⭐⭐ (4.9/5 Patient Rating)</p>
+        <p>Pune's Trusted Family Physician</p>
+    </header>
+
+    <div class="pricing-container">
+        <div class="price-card">
+            <h3>🌐 Online Consult</h3>
+            <span class="price-val">₹100</span>
+            <p>Video/Voice Call</p>
+        </div>
+        <div class="price-card" style="border-color: var(--success);">
+            <h3>🏥 Clinic Visit</h3>
+            <span class="price-val">₹200</span>
+            <p><b>Medicine Included Free</b></p>
+        </div>
+        <div class="price-card" style="border-color: var(--warning);">
+            <h3>🏠 Home Visit</h3>
+            <span class="price-val">₹300</span>
+            <p>Meds & Injection Included</p>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="form-panel" id="patient-view">
+            <h2 style="text-align: center; color: var(--primary);">Book Your Appointment</h2>
+            
+            <label>Patient Full Name</label>
+            <input type="text" id="pName" placeholder="Enter name">
+
+            <div style="display: flex; gap: 15px;">
+                <div style="flex: 1;">
+                    <label>Age</label>
+                    <input type="number" id="pAge" placeholder="Age">
+                </div>
+                <div style="flex: 2;">
+                    <label>Appointment Mode</label>
+                    <select id="pType" onchange="toggleQR(this.value)">
+                        <option value="Offline">Clinic Visit (₹200)</option>
+                        <option value="Online">Online Consult (₹100)</option>
+                        <option value="Home">Home Visit (₹300)</option>
+                    </select>
+                </div>
+            </div>
+
+            <label>Mobile Number</label>
+            <input type="tel" id="pPhone" placeholder="Your contact number">
+
+            <label>Location (Required for Home Visit)</label>
+            <button class="btn-location" onclick="getLocation()">
+                📍 Share My Live GPS Location
+            </button>
+            <input type="text" id="pLocation" placeholder="Address or GPS Coordinates" readonly>
+
+            <label>Select Symptoms</label>
+            <div class="symptom-tag-container">
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Fever</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Cold</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Cough</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Headache</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Body Pain</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Stomach Ache</span>
+                <span class="symptom-tag" onclick="toggleSymptom(this)">Weakness</span>
+            </div>
+            <input type="hidden" id="pSymptoms" value="">
+
+            <div id="qr-container">
+                <strong id="qr-label">Scan to Pay Now</strong><br>
+                <img src="WhatsApp Image 2026-03-01 at 1.35.12 PM.jpeg" alt="QR Code" class="qr-img">
+                <p style="margin: 0; font-weight: bold; color: var(--primary);">UPI ID: 8087726240@postbank</p>
+                <small>(Please keep screenshot of payment)</small>
+            </div>
+
+            <label>Other Details (Optional)</label>
+            <textarea id="pProblem" rows="2" placeholder="Tell us more about how you feel..."></textarea>
+
+            <button class="btn-submit" onclick="saveData()">Confirm Appointment</button>
+        </div>
+
+        <div id="doctor-view" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="color: var(--primary);">Doctor Dashboard</h2>
+                <button onclick="downloadBackup()" class="btn-save">💾 Backup All Data</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Patient Info</th>
+                        <th>Symptoms</th>
+                        <th>Location/Mode</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="queue-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function openEmergency() { document.getElementById('emergency-modal').style.display = 'block'; }
+        function closeEmergency() { document.getElementById('emergency-modal').style.display = 'none'; }
+
+        // QR shows for Online and Home Visit
+        function toggleQR(val) {
+            const qrBox = document.getElementById('qr-container');
+            const label = document.getElementById('qr-label');
+            if (val === 'Online') {
+                qrBox.style.display = 'block';
+                label.innerText = "Pay ₹100 for Online Consultation";
+            } else if (val === 'Home') {
+                qrBox.style.display = 'block';
+                label.innerText = "Pay ₹300 for Home Visit";
+            } else {
+                qrBox.style.display = 'none';
+            }
+        }
+
+        function toggleSymptom(element) {
+            element.classList.toggle('selected');
+            const selected = Array.from(document.querySelectorAll('.symptom-tag.selected'))
+                .map(el => el.textContent);
+            document.getElementById('pSymptoms').value = selected.join(', ');
+        }
+
+        function getLocation() {
+            const locField = document.getElementById('pLocation');
+            locField.value = "📍 Fetching GPS...";
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    locField.value = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                    alert("Location captured!");
+                }, () => {
+                    alert("Please enable GPS permissions.");
+                    locField.value = "";
+                });
+            }
+        }
+
+        function saveData() {
+            const appointment = {
+                id: Date.now(),
+                name: document.getElementById('pName').value,
+                age: document.getElementById('pAge').value,
+                phone: document.getElementById('pPhone').value,
+                type: document.getElementById('pType').value,
+                location: document.getElementById('pLocation').value,
+                symptoms: document.getElementById('pSymptoms').value,
+                problem: document.getElementById('pProblem').value,
+                date: new Date().toLocaleString()
+            };
+
+            if(!appointment.name || !appointment.phone) {
+                alert("Please enter Name and Phone!"); return;
+            }
+
+            let db = JSON.parse(localStorage.getItem('balaji_pro_db') || '[]');
+            db.push(appointment);
+            localStorage.setItem('balaji_pro_db', JSON.stringify(db));
+
+            alert("✅ Appointment Confirmed! Thank you.");
+            location.reload();
+        }
+
+        function doctorLogin() {
+            if(prompt("Enter Access Code:") === "9944") {
+                document.getElementById('patient-view').style.display = 'none';
+                document.getElementById('doctor-view').style.display = 'block';
+                document.getElementById('loginBtn').style.display = 'none';
+                document.getElementById('logoutBtn').style.display = 'inline-block';
+                loadQueue();
+            } else { alert("Wrong Code!"); }
+        }
+
+        function loadQueue() {
+            const data = JSON.parse(localStorage.getItem('balaji_pro_db') || '[]');
+            const body = document.getElementById('queue-body');
+            body.innerHTML = data.length === 0 ? "<tr><td colspan='4' style='text-align:center;'>Empty Queue</td></tr>" : 
+            data.map(item => `
+                <tr>
+                    <td><b>${item.name}</b><br><small>${item.age}Y | ${item.phone}</small></td>
+                    <td>${item.symptoms}</td>
+                    <td>${item.location ? `<a href="${item.location}" target="_blank">Map 📍</a>` : item.type}</td>
+                    <td>
+                        <button class="btn-done" onclick="clearPatient(${item.id})">Done</button>
+                        <button class="btn-save" onclick="saveIndividual(${item.id})">Save</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearPatient(id) {
+            let data = JSON.parse(localStorage.getItem('balaji_pro_db') || '[]');
+            localStorage.setItem('balaji_pro_db', JSON.stringify(data.filter(i => i.id !== id)));
+            loadQueue();
+        }
+
+        // Feature to save a text file of the patient info
+        function saveIndividual(id) {
+            const data = JSON.parse(localStorage.getItem('balaji_pro_db') || '[]');
+            const p = data.find(i => i.id === id);
+            const text = `Patient: ${p.name}\nAge: ${p.age}\nPhone: ${p.phone}\nSymptoms: ${p.symptoms}\nProblem: ${p.problem}\nMode: ${p.type}`;
+            const blob = new Blob([text], {type: "text/plain"});
+            const anchor = document.createElement("a");
+            anchor.download = `${p.name}_record.txt`;
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.click();
+        }
+
+        function downloadBackup() {
+            const data = localStorage.getItem('balaji_pro_db');
+            const blob = new Blob([data], {type: "application/json"});
+            const anchor = document.createElement("a");
+            anchor.download = "clinic_backup.json";
+            anchor.href = window.URL.createObjectURL(blob);
+            anchor.click();
+        }
+    </script>
+</body>
+</html>
